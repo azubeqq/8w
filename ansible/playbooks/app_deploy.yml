@@ -1,0 +1,71 @@
+# ========================================
+# ФАЙЛ: playbooks/app_deploy.yml
+# ========================================
+# APP playbook - деплоит APP стек
+# ========================================
+---
+- name: Deploy Full Monitoring Stack
+  hosts: app01
+  become: true  # Выполнять с sudo
+  
+  # Порядок ролей ВАЖЕН!
+  # 1. common - базовая настройка системы
+  # 2. docker - установка Docker (нужен всем)
+  # 3. postgres - БД должна быть готова ДО flask
+  # 4. flask_app - приложение (зависит от postgres)
+  # 5. exporters - собирают метрики
+  # 6. promtail - отправляет логи в loki
+ 
+  roles:
+    - role: common
+      tags: [common, setup]
+    
+    - role: docker
+      tags: [docker, setup]
+    
+    - role: postgres
+      tags: [postgres, database, app]
+    
+    - role: flask_app
+      tags: [flask, app]
+    
+    - role: node_exporter
+      tags: [node_exporter, exporters, monitoring]
+    
+    - role: postgres_exporter
+      tags: [postgres_exporter, exporters, monitoring]
+
+    - role: cadvisor
+      tags: [cadvisor, monitoring]
+         
+    - role: promtail
+      tags: [promtail, logging]
+
+    - role: backup
+      tags: [backup, database]
+      
+  post_tasks:
+    # Финальная проверка
+    - name: Wait for services to start
+      ansible.builtin.pause:
+        seconds: 15
+        prompt: "Waiting for containers to initialize..."
+    
+    - name: Show running containers
+      ansible.builtin.command:
+        cmd: docker ps --format "table {{ '{{' }}.Names{{ '}}' }}\t{{ '{{' }}.Status{{ '}}' }}\t{{ '{{' }}.Ports{{ '}}' }}"
+      register: docker_status
+      changed_when: false
+    
+    - name: Display container status
+      ansible.builtin.debug:
+        msg: "{{ docker_status.stdout_lines }}"
+    
+    - name: Show access URLs
+      ansible.builtin.debug:
+        msg:
+          - "========================================="
+          - "✅ Deployment Complete!"
+          - "========================================="
+          - "Flask App:    http://{{ ansible_host }}:{{ flask_port }}"
+          - "========================================="

@@ -1,0 +1,19 @@
+# group_vars/app_servers.yml
+---
+# PostgreSQL
+postgres_port: 5432
+postgres_db_name: "appdb"
+postgres_db_user: "appuser"
+
+# --- Секреты (В ПРОДАКШЕНЕ ИСПОЛЬЗОВАТЬ VAULT!) ---
+# Пароль базы данных
+db_password: "SuperSecretP@ss123"
+
+#postgres_exporter_auto_discover_databases: "false"
+
+# Promtail шлёт логи на monitoring сервер
+promtail_port: 9080
+promtail_loki_url: "http://{{ monitoring_server_private_ip }}:3100/loki/api/v1/push"
+promtail_external_labels:
+  host: "{{ inventory_hostname }}"
+  server_role: "application"

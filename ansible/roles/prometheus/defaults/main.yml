@@ -1,0 +1,33 @@
+# ========================================
+# РОЛЬ: prometheus
+# Система мониторинга и сбора метрик
+# ========================================
+# --- roles/prometheus/defaults/main.yml ---
+---
+# Директория для Prometheus
+prometheus_dir: "{{ base_dir }}/prometheus"
+
+# Docker образ
+prometheus_image: "prom/prometheus:v2.48.0"
+
+# Volume для хранения метрик
+prometheus_volume_name: "prometheus_data"
+
+# Настройки хранения данных
+prometheus_retention_time: "7d"    # Хранить метрики  дней
+prometheus_retention_size: "1GB"   # Максимальный размер данных
+
+# Интервал сбора метрик (глобальный)
+prometheus_scrape_interval: "20s"
+
+# Интервал вычисления rules
+prometheus_evaluation_interval: "20s"
+
+prometheus_scrape_timeout: "5s"
+
+# Включить Docker Service Discovery
+# Prometheus будет автоматически находить контейнеры
+prometheus_docker_sd_enabled: true
+
+
+

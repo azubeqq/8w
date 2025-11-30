@@ -1,0 +1,25 @@
+# ========================================
+# РОЛЬ: flask_app
+# Flask приложение
+# ========================================
+# --- roles/flask_app/defaults/main.yml ---
+---
+# Директория для Flask приложения
+flask_dir: "{{ base_dir }}/flask"
+
+# Docker образ (будет собираться локально)
+flask_image: "flask-app:latest"
+
+# Настройки подключения к БД
+# Используем имя контейнера PostgreSQL как hostname
+flask_db_host: "{{ postgres_container_name }}"
+flask_db_port: "{{ postgres_port }}"
+flask_db_name: "{{ postgres_db_name }}"
+flask_db_user: "{{ postgres_db_user }}"
+# flask_db_password берётся из db_password
+
+# Healthcheck настройки
+flask_healthcheck_interval: "30s"
+flask_healthcheck_timeout: "10s"
+flask_healthcheck_retries: 3
+flask_healthcheck_start_period: "40s"

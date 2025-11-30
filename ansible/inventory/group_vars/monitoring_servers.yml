@@ -1,0 +1,79 @@
+# group_vars/monitoring_servers.yml
+---
+# Prometheus
+#prometheus_scrape_interval: "15s"
+
+prometheus_static_targets:
+  # Сам Prometheus (локально)
+  - job_name: "prometheus"
+    static_configs:
+      - targets: ["localhost:9090"]
+        labels:
+          instance_type: "app"
+ 
+  # Flask на app сервере (УДАЛЁННО!)
+  - job_name: "flask"
+    static_configs:  
+      - targets: ["{{ app_server_private_ip }}:5000"]
+        metrics_path: "/metrics"
+        labels:
+          instance_type: "app"
+ 
+  # Node Exporter на app сервере (УДАЛЁННО!)
+  - job_name: "node_exporter_app"
+    static_configs:
+      - targets: ["{{ app_server_private_ip }}:9100"]
+        labels:
+          instance_type: "app"
+ 
+  # Node Exporter локально
+  - job_name: "node_exporter_mon"
+    static_configs:
+      - targets: ["localhost:9100"]
+        labels:
+          instance_type: "mon"
+ 
+  # Postgres Exporter на app сервере (УДАЛЁННО!)
+  - job_name: "postgres_exporter"
+    static_configs:
+      - targets: ["{{ app_server_private_ip }}:9187"]
+        labels:
+          instance_type: "app"
+ 
+  # Loki локально
+  - job_name: "loki"
+    static_configs:
+      - targets: ["localhost:3100"]
+        labels:
+          instance_type: "mon"
+
+  # cAdvisor
+  - job_name: 'cadvisor_app'
+    static_configs:
+      - targets: ["{{ app_server_private_ip }}:8080"]        # app server
+        labels:
+          instance_type: "app"
+         
+  - job_name: 'cadvisor_mon'
+    static_configs:
+      - targets: ["localhost:8080"]
+        labels:
+          instance_type: "mon"
+
+  # Docker_engine
+  - job_name: 'docker_engine_app'
+    static_configs:
+      - targets: ["{{ app_server_private_ip }}:9323"]
+        labels:
+          instance_type: "app"
+
+  - job_name: 'docker_engine_mon'
+    static_configs:
+      - targets: ["localhost:9323"]
+        labels:
+          instance_type: "mon"
+
+promtail_loki_url: "http://localhost:3100/loki/api/v1/push"  # Локально!
+promtail_external_labels:
+  host: "{{ inventory_hostname }}"
+  server_role: "monitoring"

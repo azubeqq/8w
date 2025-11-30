@@ -1,0 +1,21 @@
+# ========================================
+# РОЛЬ: postgres
+# PostgreSQL база данных
+# ========================================
+# --- roles/postgres/defaults/main.yml ---
+---
+# Директория для файлов PostgreSQL
+postgres_dir: "{{ base_dir }}/postgres"
+
+# Docker образ PostgreSQL
+# Используем alpine для минимального размера
+postgres_image: "postgres:14.10-alpine"
+
+# Имя Docker volume для persistent данных
+postgres_volume_name: "postgres_data"
+
+# Healthcheck настройки
+postgres_healthcheck_interval: "10s"
+postgres_healthcheck_timeout: "5s"
+postgres_healthcheck_retries: 5
+

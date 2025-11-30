@@ -1,0 +1,76 @@
+# ========================================
+# ФАЙЛ: playbooks/deploy.yml
+# ========================================
+# Основной playbook - деплоит весь стек
+# ========================================
+---
+- name: Deploy Full Monitoring Stack
+  hosts: mon01
+  become: true  # Выполнять с sudo
+  
+  # Порядок ролей ВАЖЕН!
+  # 1. common - базовая настройка системы
+  # 2. docker - установка Docker (нужен всем)
+  # 5. exporters - собирают метрики
+  # 6. prometheus - собирает метрики с exporters
+  # 7. grafana - визуализация (зависит от prometheus)
+  # 8. alertmanager - алерты от prometheus
+  # 9. loki - хранилище логов
+  # 10. promtail - отправляет логи в loki
+ 
+  roles:
+    - role: common
+      tags: [common, setup]
+    
+    - role: docker
+      tags: [docker, setup]
+        
+    - role: loki
+      tags: [loki, logging]
+
+    - role: prometheus
+      tags: [prometheus, monitoring]
+    
+    - role: grafana
+      tags: [grafana, monitoring]
+    
+    - role: alertmanager
+      tags: [alertmanager, monitoring]
+    
+    - role: promtail
+      tags: [promtail, logging]
+    
+    - role: node_exporter
+      tags: [node_exporter, exporters, monitoring]
+
+    - role: cadvisor
+      tags: [cadvisor, monitoring]
+
+  post_tasks:
+    # Финальная проверка
+    - name: Wait for services to start
+      ansible.builtin.pause:
+        seconds: 15
+        prompt: "Waiting for containers to initialize..."
+    
+    - name: Show running containers
+      ansible.builtin.command:
+        cmd: docker ps --format "table {{ '{{' }}.Names{{ '}}' }}\t{{ '{{' }}.Status{{ '}}' }}\t{{ '{{' }}.Ports{{ '}}' }}"
+      register: docker_status
+      changed_when: false
+    
+    - name: Display container status
+      ansible.builtin.debug:
+        msg: "{{ docker_status.stdout_lines }}"
+    
+    - name: Show access URLs
+      ansible.builtin.debug:
+        msg:
+          - "========================================="
+          - "✅ Deployment Complete!"
+          - "========================================="
+          - "Prometheus:   http://{{ ansible_host }}:{{ prometheus_port }}"
+          - "Grafana:      http://{{ ansible_host }}:{{ grafana_port }}"
+          - "Alertmanager: http://{{ ansible_host }}:{{ alertmanager_port }}"
+          - "Loki:         http://{{ ansible_host }}:{{ loki_port }}"
+          - "========================================="

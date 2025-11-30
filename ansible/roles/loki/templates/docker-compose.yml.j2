@@ -1,0 +1,48 @@
+# --- roles/loki/templates/docker-compose.yml.j2 ---
+# ========================================
+# LOKI DOCKER COMPOSE
+# ========================================
+
+services:
+  {{ loki_container_name }}:
+    image: "{{ loki_image }}"
+    container_name: "{{ loki_container_name }}"
+    
+    # Путь к конфигурационному файлу
+    command:
+      - '-config.file=/etc/loki/loki.yml'
+    
+    ports:
+      # HTTP API (для Grafana, Promtail)
+      - "{{ loki_port }}:3100"
+    
+    volumes:
+      # Конфиг Loki (read-only)
+      - ./loki.yml:/etc/loki/loki.yml:ro
+      # Данные (chunks, indexes)
+      - {{ loki_volume_name }}:/loki
+    
+    # Запуск от root для записи в /loki
+    # В продакшене лучше настроить права на volume
+    user: "0"
+    
+    networks:
+      - {{ docker_network_name }}
+    
+    restart: unless-stopped
+    mem_limit: 192m   # Ограничь Memory: 256 - 2048 MB (если логов немного — 256–512MB; если много — больше)
+    cpus: 0.3   # Ограничь CPU память CPU: 0.25 - 1.0 (зависит от объёма логов)
+    
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:3100/ready"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+volumes:
+  {{ loki_volume_name }}:
+    driver: local
+
+networks:
+  {{ docker_network_name }}:
+    external: true

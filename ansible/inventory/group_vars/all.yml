@@ -1,0 +1,55 @@
+# ========================================
+# ФАЙЛ: group_vars/all.yml
+# ========================================
+# Глобальные переменные для ВСЕХ хостов
+# Специфичные для сервисов - в их defaults/main.yml
+# ========================================
+---
+# --- Системные переменные ---
+# Пользователь на удалённом сервере 
+app_user: ec2-user
+
+# Базовая директория для всех сервисов
+base_dir: /home/ec2-user/services
+
+# --- Docker Network ---
+# Общая сеть для всех контейнеров
+# Все сервисы должны быть в одной сети для коммуникации
+docker_network_name: my1-network
+
+# --- Секреты (В ПРОДАКШЕНЕ ИСПОЛЬЗОВАТЬ VAULT!) ---
+# Пароль базы данных
+db_password: "SuperSecretP@ss123"
+
+# Пароль Grafana админа
+grafana_admin_password: "admin"
+
+# Динамические IP через hostvars (работает автоматически!)
+app_server_ip: "{{ hostvars['app01']['ansible_host'] }}"
+monitoring_server_ip: "{{ hostvars['mon01']['ansible_host'] }}"
+
+#app_server_private_ip: "{{ hostvars['app01']['app_server_private_ip'] }}"
+#monitoring_server_private_ip: "{{ hostvars['mon01']['monitoring_server_private_ip'] }}"
+
+alertmanager_container_name: "alertmanager"
+flask_container_name: "flask_app"
+node_exporter_container_name: "node_exporter"
+postgres_exporter_container_name: "postgres_exporter"
+loki_container_name: "loki"
+cadvisor_container_name: "cadvisor"
+grafana_container_name: "grafana"
+promtail_container_name: "promtail"
+postgres_container_name: "postgres_db"
+prometheus_container_name: "prometheus"
+
+flask_port: 5000
+postgres_port: 5432
+node_exporter_port: 9100
+cadvisor_port: 8080
+loki_port: 3100
+prometheus_port: 9090
+grafana_port: 3000
+alertmanager_port: 9093
+promtail_port: 9080
+postgres_exporter_port: 9187
+docker_metrics_port: 9323
